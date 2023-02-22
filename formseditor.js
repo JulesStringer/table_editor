@@ -1,3 +1,9 @@
+function tableEditor_attributehelp(tableid, rowid , colid){
+    var table = tableEditor_tables[tableid];
+    if ( table ){
+        table.attributehelp(rowid, colid);
+    }
+}
 // formseditor is dependent on tableeditor, which must be loaded first
 async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, options) {
     // additional argument show is false to prevent any functions defined in createTableEditor from being called
@@ -160,6 +166,14 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         }
         return body;
     }
+    table.attributehelper = null;
+    table.attributehelp = function(rowid, colid){
+        if ( table.attributehelper ){
+            // get header for cell
+            var htext = $('#header_' + table.cellkey(rowid, colid)).text();
+            table.attributehelper(table.id, colid, htext);
+        }
+    }
     table.formcolumn = function(rowid,colid,rowobj,qualifier){
         var body = '';
         var column = table.columnspecs[colid];
@@ -187,13 +201,13 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         body += '<div class="cell_header_block">';
         body += '<h4 class="cell_header">';
         if (column.header) {
+            body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
             if ( typeof(column.header) === 'function'){
-                body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
                 body += column.header(rowobj);
-                body += '</span>';
             } else {
                 body += column.header;
             }
+            body += '</span>';
             body += '<span class="tooltip">?';
             body += '<span class="tooltiptext" ';
             if (column.tooltip) {
@@ -232,8 +246,13 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 body += '<button class="delete_button" onclick="tableEditor_ondelete(\'' + table.id + '\',\'' + rowid + '\');" >';
                 body += '<span>&#x1f5d1;</span>Delete</button>';
             }
+            if ( table.attributehelper ){
+                body += '<button class="attribute_help_button" ';
+                body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
+                body += ' >?Help</button>';
+            }
             body += '</div>';
-            if (column.tooltip) {
+            if (column.tooltip && !table.attributehelper) {
                 body += column.tooltip.text;
             }
             body += '</span > ';
@@ -716,5 +735,11 @@ function sizetable(divid, width, height){
     var table = tableEditor_tables[divid];
     if ( table ){
         table.sizetable(width, height);
+    }
+}
+function tablesetattributehelper(divid, helper){
+    var table = tableEditor_tables[divid];
+    if ( table ){
+        table.attributehelper = helper;
     }
 }
