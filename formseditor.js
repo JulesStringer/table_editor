@@ -174,6 +174,82 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             table.attributehelper(table.id, colid, htext);
         }
     }
+    table.formheader = function(rowid, colid, rowobj){
+        var column = table.columnspecs[colid];
+        var stargs = '\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\'';
+        var body = '';
+        body += '<div class="cell_header_block">';
+        body += '<h4 class="cell_header">';
+        if (column.header) {
+            body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
+            if ( typeof(column.header) === 'function'){
+                body += column.header(rowobj);
+            } else {
+                body += column.header;
+            }
+            body += '</span>';
+            body += '<span class="tooltip">?';
+            body += '<span class="tooltiptext" ';
+            if (column.tooltip) {
+             //   if (column.tooltip.style) {
+             //       body += 'style="' + column.tooltip.style + '" ';
+             //   }
+            }
+            body += '>';
+            //body += '<ul style="list-style-type:none;" >';
+            if (column.helperButton) {
+                var ok = true;
+                if (column.helperButton.condition) {
+                    ok = column.helperButton.condition(rowid);
+                }
+                if (ok) {
+  //                  body += '<li>';
+                    body += '<button class="helperbutton tooltip_button" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
+                    if (column.helperButton.text) {
+                        body += '<span>&#x1F5A9;</span>';
+                        body += column.helperButton.text;
+                    }
+                    body += '</button>';
+//                    body += '</li>';
+                    body += '<br/>';
+                }
+            }
+            var keys = Object.keys(table.tableobj);
+            var allowdelete = true;
+            if ( options.nodelete ){
+                allowdelete = false;
+            }
+            if ( keys.length < 2 ){
+                allowdelete = false;
+            }
+            if ( rowobj && rowobj._nodelete && rowobj._nodelete !== false){
+                allowdelete = false;
+            }
+            if ( allowdelete ){
+                //body += '<li>';
+                body += '<button class="delete_button tooltip_button" onclick="tableEditor_ondelete(\'' + table.id + '\',\'' + rowid + '\');" >';
+                body += '<span>&#x1f5d1;</span>Delete</button>';
+                //body += '</li>';
+                body += '<br/>';
+            }
+            if ( table.attributehelper ){
+                //body += '<li>';
+                body += '<button class="attribute_help_button tooltip_button" ';
+                body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
+                body += ' >?Help</button>';
+                //body += '</li>';
+            }
+            //body += '</ul>';
+            if (column.tooltip && !table.attributehelper) {
+                body += column.tooltip.text;
+            }
+            body += '</span > ';
+            body += '</span>';
+        }
+        body += '</h4>';
+        body += '</div>';
+        return body;
+    }
     table.formcolumn = function(rowid,colid,rowobj,qualifier){
         var body = '';
         var column = table.columnspecs[colid];
@@ -198,68 +274,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         // DO NOT SET position via style, it does a better job itself
         // trick is to use display: flex-row for rows and display:inline-block for cells
         body += ' >';
-        body += '<div class="cell_header_block">';
-        body += '<h4 class="cell_header">';
-        if (column.header) {
-            body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
-            if ( typeof(column.header) === 'function'){
-                body += column.header(rowobj);
-            } else {
-                body += column.header;
-            }
-            body += '</span>';
-            body += '<span class="tooltip">?';
-            body += '<span class="tooltiptext" ';
-            if (column.tooltip) {
-                if (column.tooltip.style) {
-                    body += 'style="' + column.tooltip.style + '" ';
-                }
-            }
-            body += '>';
-            body += '<div>';
-            if (column.helperButton) {
-                var ok = true;
-                if (column.helperButton.condition) {
-                    ok = column.helperButton.condition(rowid);
-                }
-                if (ok) {
-                    body += '<button class="helperbutton" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
-                    if (column.helperButton.text) {
-                        body += '<span>&#x1F5A9;</span>';
-                        body += column.helperButton.text;
-                    }
-                    body += '</button>';
-                }
-            }
-            var keys = Object.keys(table.tableobj);
-            var allowdelete = true;
-            if ( options.nodelete ){
-                allowdelete = false;
-            }
-            if ( keys.length < 2 ){
-                allowdelete = false;
-            }
-            if ( rowobj && rowobj._nodelete && rowobj._nodelete !== false){
-                allowdelete = false;
-            }
-            if ( allowdelete ){
-                body += '<button class="delete_button" onclick="tableEditor_ondelete(\'' + table.id + '\',\'' + rowid + '\');" >';
-                body += '<span>&#x1f5d1;</span>Delete</button>';
-            }
-            if ( table.attributehelper ){
-                body += '<button class="attribute_help_button" ';
-                body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
-                body += ' >?Help</button>';
-            }
-            body += '</div>';
-            if (column.tooltip && !table.attributehelper) {
-                body += column.tooltip.text;
-            }
-            body += '</span > ';
-            body += '</span>';
-        }
-        body += '</h4>';
-        body += '</div>';
+        body += table.formheader(rowid, colid, rowobj);
         body += '<div>';
         if (column.calculate) {
             body += '<span ';
