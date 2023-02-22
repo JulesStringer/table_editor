@@ -174,6 +174,56 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             table.attributehelper(table.id, colid, htext);
         }
     }
+    table.addcalculatebutton = function(column, rowid, stargs){
+        var body = '';
+        var ok = true;
+        if (column.helperButton.condition) {
+            ok = column.helperButton.condition(rowid);
+        }
+        if (ok) {
+            body += '<span class="tooltip" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
+            body += '<img width="12" height="12" src="images/icons8-calculator-64.png" />';
+//            body += '<span class="calculatebutton">&#x1F5A9;</span>';
+            if (column.helperButton.text) {
+                body += '<span class="tooltiptext" >';
+                body += column.helperButton.text;
+                body += '</span>';
+            }
+            body += '</span>';
+        }
+        return body;
+    }
+    table.addhelp = function(rowid, colid){
+        var body = '';
+        body += '<span class="tooltip" ';
+        body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
+        body += ' >?'
+        body += '<span class="tooltiptext">Help</span>';
+        body += '</span>';
+        return body;
+    }
+    table.adddelete = function(rowid, rowobj, tttext){
+        var body = '';
+        var keys = Object.keys(table.tableobj);
+        var allowdelete = true;
+        if ( options.nodelete ){
+            allowdelete = false;
+        }
+        if ( keys.length < 2 ){
+            allowdelete = false;
+        }
+        if ( rowobj && rowobj._nodelete && rowobj._nodelete !== false){
+            allowdelete = false;
+        }
+        if ( allowdelete ){
+            body += '<span class="tooltip" onclick="tableEditor_ondelete(\'' + table.id + '\',\'' + rowid + '\');" >';
+            //body += '<span>&#x1f5d1;</span>';
+            body += '<img width="15" height="15" src="images/icons8-trash-can-64.png" />';
+            body += '<span class="tooltiptext" >' + tttext + '</span>';
+            body += '</span>';
+        }
+        return body;
+    }
     table.formheader = function(rowid, colid, rowobj){
         var column = table.columnspecs[colid];
         var stargs = '\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\'';
@@ -181,6 +231,9 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         body += '<div class="cell_header_block">';
         body += '<h4 class="cell_header">';
         if (column.header) {
+            if (column.helperButton) {
+                body += table.addcalculatebutton(column, rowid, stargs);
+            }
             body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
             if ( typeof(column.header) === 'function'){
                 body += column.header(rowobj);
@@ -188,63 +241,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 body += column.header;
             }
             body += '</span>';
-            body += '<span class="tooltip">?';
-            body += '<span class="tooltiptext" ';
-            if (column.tooltip) {
-             //   if (column.tooltip.style) {
-             //       body += 'style="' + column.tooltip.style + '" ';
-             //   }
-            }
-            body += '>';
-            //body += '<ul style="list-style-type:none;" >';
-            if (column.helperButton) {
-                var ok = true;
-                if (column.helperButton.condition) {
-                    ok = column.helperButton.condition(rowid);
-                }
-                if (ok) {
-  //                  body += '<li>';
-                    body += '<button class="helperbutton tooltip_button" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
-                    if (column.helperButton.text) {
-                        body += '<span>&#x1F5A9;</span>';
-                        body += column.helperButton.text;
-                    }
-                    body += '</button>';
-//                    body += '</li>';
-                    body += '<br/>';
-                }
-            }
-            var keys = Object.keys(table.tableobj);
-            var allowdelete = true;
-            if ( options.nodelete ){
-                allowdelete = false;
-            }
-            if ( keys.length < 2 ){
-                allowdelete = false;
-            }
-            if ( rowobj && rowobj._nodelete && rowobj._nodelete !== false){
-                allowdelete = false;
-            }
-            if ( allowdelete ){
-                //body += '<li>';
-                body += '<button class="delete_button tooltip_button" onclick="tableEditor_ondelete(\'' + table.id + '\',\'' + rowid + '\');" >';
-                body += '<span>&#x1f5d1;</span>Delete</button>';
-                //body += '</li>';
-                body += '<br/>';
-            }
-            if ( table.attributehelper ){
-                //body += '<li>';
-                body += '<button class="attribute_help_button tooltip_button" ';
-                body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
-                body += ' >?Help</button>';
-                //body += '</li>';
-            }
-            //body += '</ul>';
-            if (column.tooltip && !table.attributehelper) {
-                body += column.tooltip.text;
-            }
-            body += '</span > ';
-            body += '</span>';
+            body += table.addhelp(rowid, colid);
         }
         body += '</h4>';
         body += '</div>';
@@ -462,6 +459,12 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 processed[colid] = 1;
             }
         });
+        // add in delete button
+        body += '<div class="form_cell" ';
+        //body += ' style="position:absolute;left:0px;top:0px;width:30px;margin-right:30px;"';
+        body += ' >';
+        body += table.adddelete(rowid, rowobj, 'Delete previous entry');
+        body += '</div>';
         body += '</div>';
         return body;
     }
