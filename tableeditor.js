@@ -476,20 +476,6 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
         }
         if (newrow) {
             if (options.totals) {
-                /*
-                table.showTable();
-                if (coldesc.type == 'text') {
-                    var cell = $('#' + table.cellkey(rowid, colid));
-                    cell.focus();
-                    cell.selectionStart = value.length;
-                    //                cell.selectionStart = 1;
-                    cell.selectionEnd = cell.selectionStart;
-                    //                alert("Test");
-                } else {
-                    var nextcol = table.findcolumn(colid, 1);
-                    $('#' + table.cellkey(rowid, nextcol)).focus();
-                }
-                */
                 var id = parseInt(rowid) + 1;
                 var r = table.formRow(id, null);
                 $(r).insertBefore('#' + tableid + '_totals');
@@ -498,18 +484,6 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                 var r = table.formRow(id, null);
                 $('#' + tableid).append(r);
             }
-            /*
-            if (coldesc.type == 'text') {
-                var cell = $('#' + table.cellkey(rowid, colid));
-                cell.focus();
-                cell.selectionStart = value.length;
-//                cell.selectionStart = 1;
-                cell.selectionEnd = cell.selectionStart;
-//                alert("Test");
-            } else {
-                var nextcol = table.findcolumn(colid, 1);
-                $('#' + table.cellkey(rowid, nextcol)).focus();
-            }*/
         }
     }
     table.formRow = function(rowid, rowobj){

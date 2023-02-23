@@ -349,14 +349,6 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             body += ' class="cell_content"';
             body += '</button>';
         } else {
-            if ( 0 ){
-                body += '<span ';
-                if (column.width) {
-                    body += 'style="width:' + column.width + ';"';
-                }
-                body += 'class="input" ';
-                body += '>';
-            }
             if (column.picklist) {
                 var list = column.picklist;
                 if (column.type === 'select' && list instanceof Function) {
@@ -500,6 +492,19 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             }
         }
     }
+    // need to initialise because user doesn't necessarily visit every field
+    // and certainly not in order
+    table.initialiserow = function(){
+        var row = {};
+        for(colid in table.columnspecs){
+            var column = table.columnspecs[colid];
+            if ( column.default){
+                row[colid] = column.default();
+            }
+        }
+        //console.log('Row initialised to: ' + JSON.stringify(row));
+        return row;
+    }
     table.addrow = async function (noshow) {
         nextrow = 1;
         var rowkeys = Object.keys(table.tableobj);
@@ -509,7 +514,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 nextrow = n + 1;
             }
         });
-        var row = {};
+        var row = table.initialiserow();
         table.tableobj[nextrow] = row;
         if (!noshow) {
             table.rowids.push(nextrow);
