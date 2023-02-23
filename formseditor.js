@@ -420,6 +420,21 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                     body += '" ';
                     body += ' class="cell_content"';
                 }
+                body += ' placeholder="';
+                if ( column.placeholder ){
+                    body += column.placeholder;
+                } else {
+                    var header = $('#header_' + table.cellkey(rowid,colid)).text();
+                    if ( header.length == 0 ){
+                        if ( typeof(column.header) == 'function' ){
+                            header = column.header(rowobj);
+                        } else {
+                            header = column.header;
+                        }
+                    }
+                    body += 'input ' + header;
+                }
+                body += '" ';
                 body += 'onchange="tableEditor_onchange(' + stargs + ');" ';
                 body += 'onkeyup="tableEditor_keyup(event, ' + stargs + ');" ';
                 body += 'autocomplete="off" ';
