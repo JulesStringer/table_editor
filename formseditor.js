@@ -416,6 +416,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 if ( column.placeholder ){
                     body += column.placeholder;
                 } else {
+                    /*
                     var header = $('#header_' + table.cellkey(rowid,colid)).text();
                     if ( header.length == 0 ){
                         if ( typeof(column.header) == 'function' ){
@@ -425,6 +426,16 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                         }
                     }
                     body += 'input ' + header;
+                    */
+                    if ( column.type == 'date' ){
+                        body += 'DATE';
+                    } else if ( column.type == 'text'){
+                        if ( column.checkNumber ){
+                            body += 'NUMBER';
+                        } else {
+                            body += 'TEXT';
+                        }
+                    }
                 }
                 body += '" ';
                 body += 'onchange="tableEditor_onchange(' + stargs + ');" ';
