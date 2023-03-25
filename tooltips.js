@@ -48,6 +48,36 @@ function applytooltips(tableid, columnspecs) {
         }
     });
 }
+function gettoolhelptips(columndesc,id){
+    var idf = $('#' + id);
+    if ( idf.get(0) ){
+        console.log(id + ' found');
+        //console.log(idf.html());
+    }
+    idf.find('[field]').each(function(i,el){
+        var colid = $(el).attr('field');
+        console.log('Got help for : ' + colid);
+        var text = $(el).html();
+        var subtext = $(el).find('b').text();
+        text = text.replace(subtext,'');
+        text = text.replace("<b>",'');
+        text = text.replace("</b>",'');
+        text = text.replace(/\n/g,'');
+        text = text.replace(/<br>/g,'').trim();
+        // make everything a paragraph if not already for consistency.
+        // This then means that a top margin of -20px can be used.
+        if ( !text.startsWith('<p>')){
+            text = '<p>' + text + '<p>';
+        }
+        var tooltip = {
+            text: text
+        };
+        if ( colid && columndesc[colid]){
+            columndesc[colid].tooltip = tooltip;
+            console.log(colid + ' tooltip set to ' + JSON.stringify(tooltip));
+        }
+    });
+}
 function tooltiphtml(tooltip) {
     var body = '<span class="tooltiptext" ';
     if (tooltip.style) {

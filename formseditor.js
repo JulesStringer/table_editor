@@ -9,7 +9,19 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
     // additional argument show is false to prevent any functions defined in createTableEditor from being called
     // so that overriding functions can take effect.
     var table = createTableEditor(tableid, tableobj,columnspecs, saveobj, options, false);
-
+    table.helpmode = options.helpmode;
+    if ( !table.helpmode ){
+        table.helpmode = 'none';
+    }
+    table.sethelpmode = function(mode){
+        table.helpmode = mode;
+        console.log('helpmode set to ' + mode + ' for table ' + tableid);
+    }
+    // none         no help
+    // context      help when ? by a field is pressed
+    // contextauto  help on ? and on gaining focus
+    // interspersed help is interspersed with input
+    //
     // overriding functions
     table.enableCell = function (rowid, colid) {
         var column = table.columnspecs[colid];
@@ -173,6 +185,11 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             var htext = $('#header_' + table.cellkey(rowid, colid)).text();
             table.attributehelper(table.id, colid, htext);
         }
+        if ( table.helpmode && table.helpmode.startsWith('context')){
+            console.log('Resizing attributehelp');
+            $('.inlinehelp').css({display:'none'});
+            $('#'+ colid + '_' + rowid + '_inlinehelp').css({display:'block'});
+        }
     }
     table.addcalculatebutton = function(column, rowid, stargs){
         var body = '';
@@ -198,7 +215,9 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         body += '<span class="tooltip" ';
         body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
         body += ' >?'
-        body += '<span class="tooltiptext">Help</span>';
+        //if ( !(table.helpmode && table.helpmode.startsWith('context'))){
+        //    body += '<span class="tooltiptext">Help</span>';
+        //}
         body += '</span>';
         return body;
     }
@@ -224,6 +243,25 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         }
         return body;
     }
+    table.ontablefocus = table.onfocus;
+    table.ontablefocusout = table.onfocusout;
+    table.onfocus = function(rowid, colid){
+        if ( table.helpmode === 'contextauto'){
+            $('.inlinehelp').css({display:'none'});
+            $('#'+ colid + '_' + rowid + '_inlinehelp').css({display:'block'});
+        }
+        if ( table.ontablefocus ){
+            table.ontablefocus(rowid, colid);
+        }
+    }
+    table.onfocusout = function(rowid, colid){
+        if ( table.helpmode && table.helpmode.startsWith('context')){
+            $('#'+ colid + '_' + rowid + '_inlinehelp').css({display:'none'});
+        }
+        if ( table.ontablefocusout ){
+            table.ontablefocusout(rowid, colid);
+        }
+    }
     table.formheader = function(rowid, colid, rowobj){
         var column = table.columnspecs[colid];
         var stargs = '\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\'';
@@ -244,6 +282,16 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             body += table.addhelp(rowid, colid);
         }
         body += '</h4>';
+        if ( column.tooltip ){
+            body += '<div id="' + colid + '_' + rowid + '_inlinehelp" class="inlinehelp"';
+            body += ' style="margin-top:-20px;';
+            //if ( table.helpcontext != 'interspersed'){
+                body += 'display;none;';
+            //}
+            body += '">';
+            body += column.tooltip.text;
+            body += '</div>';
+        }
         body += '</div>';
         return body;
     }
@@ -536,6 +584,9 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             table.refreshtotals();
             // scroll new row into view
             $('#' + table.id + '_items > #' + nextrow)[0].scrollIntoView(true);
+            if ( table.helpmode != 'interspersed'){
+                $('.inlinehelp').css({display:'none'});
+            }
         }
     }
     table.ondelete = async function (rowid) {
@@ -790,5 +841,12 @@ function tablesetattributehelper(divid, helper){
     var table = tableEditor_tables[divid];
     if ( table ){
         table.attributehelper = helper;
+    }
+}
+function tablesethelpmode(divid, mode){
+    var table = tableEditor_tables[divid];
+    console.log('setting help mode ' + mode + ' for ' + divid);
+    if ( table ){
+        table.sethelpmode(mode);
     }
 }
