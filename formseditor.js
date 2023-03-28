@@ -847,12 +847,9 @@ function tablesetattributehelper(divid, helper){
         table.attributehelper = helper;
     }
 }
-/*
-function tablesethelpmode(divid, mode){
+function tablesettooltips(divid, htool){
     var table = tableEditor_tables[divid];
-    //console.log('setting help mode ' + mode + ' for ' + divid);
     if ( table ){
-        table.sethelpmode(mode);
+        table.tooltips = htool;
     }
 }
-*/
