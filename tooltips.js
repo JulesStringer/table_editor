@@ -48,6 +48,7 @@ function applytooltips(tableid, columnspecs) {
         }
     });
 }
+// don't use this.
 function gettoolhelptips(columndesc,id){
     var idf = $('#' + id);
     if ( idf.get(0) ){
@@ -55,6 +56,7 @@ function gettoolhelptips(columndesc,id){
         //console.log(idf.html());
     }
     idf.find('[field]').each(function(i,el){
+//    idf.find('b').each(function(i,el)){
         var colid = $(el).attr('field');
         console.log('Got help for : ' + colid);
         var text = $(el).html();
