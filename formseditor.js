@@ -196,6 +196,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 // Get header and lookup tooltip
                 hid= '#header_' + table.cellkey(rowid,colid);
                 var hdr = $(hid).text();
+                hdr = hdr.toLowerCase();
                 console.log('header: ' + hdr);
                 if ( table.tooltips[hdr] ){
                     console.log(' tt: ' + table.tooltips[hdr]);
@@ -851,5 +852,11 @@ function tablesettooltips(divid, htool){
     var table = tableEditor_tables[divid];
     if ( table ){
         table.tooltips = htool;
+    }
+}
+function tableaddrow(divid, noshow){
+    var table = tableEditor_tables[divid];
+    if ( table ){
+        table.addrow(noshow);
     }
 }
