@@ -201,7 +201,10 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 if ( table.tooltips[hdr] ){
                     console.log(' tt: ' + table.tooltips[hdr]);
                     $(id).css({display:'block'});
-                    $(id).html(table.tooltips[hdr]);
+                    var tx = table.tooltips[hdr];
+                    tx += '<button type="button" style="position:absolute;top:0px;right:0px;" ';
+                    tx += 'onclick="$(\'.inlinehelp\').css({display:\'none\'});" >X</button>';
+                    $(id).html(tx);
                 }
             }
         }
@@ -229,7 +232,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         var body = '';
         body += '<span class="tooltip" ';
         body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
-        body += ' >?'
+        body += ' > ?'
         //if ( !(table.helpmode && table.helpmode.startsWith('context'))){
         //    body += '<span class="tooltiptext">Help</span>';
         //}
@@ -277,7 +280,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         var column = table.columnspecs[colid];
         var stargs = '\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\'';
         var body = '';
-        body += '<div class="cell_header_block">';
+        body += '<div class="cell_header_block" style="position:relative;" >';
         body += '<h4 class="cell_header">';
         if (column.header) {
             if (column.helperButton) {
@@ -470,17 +473,6 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 if ( column.placeholder ){
                     body += column.placeholder;
                 } else {
-                    /*
-                    var header = $('#header_' + table.cellkey(rowid,colid)).text();
-                    if ( header.length == 0 ){
-                        if ( typeof(column.header) == 'function' ){
-                            header = column.header(rowobj);
-                        } else {
-                            header = column.header;
-                        }
-                    }
-                    body += 'input ' + header;
-                    */
                     if ( column.type == 'date' ){
                         body += 'DATE';
                     } else if ( column.type == 'text'){
