@@ -216,8 +216,9 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             ok = column.helperButton.condition(rowid);
         }
         if (ok) {
-            body += '<span class="tooltip" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
-            body += '<img width="12" height="12" src="images/icons8-calculator-64.png" />';
+            body += '<span class="tooltip" role="button" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
+            body += '<img width="12" height="12" src="images/icons8-calculator-64.png" />..';
+//            body += '<span>  </span>';
 //            body += '<span class="calculatebutton">&#x1F5A9;</span>';
             if (column.helperButton.text) {
                 body += '<span class="tooltiptext" >';
@@ -230,13 +231,11 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
     }
     table.addhelp = function(rowid, colid){
         var body = '';
-        body += '<span class="tooltip" ';
+        body += '<scan class="tooltip" ';
         body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
-        body += ' > ?'
-        //if ( !(table.helpmode && table.helpmode.startsWith('context'))){
-        //    body += '<span class="tooltiptext">Help</span>';
-        //}
-        body += '</span>';
+        body += 'ontouchstart="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
+        body += ' >...?';
+        body += '</scan>';
         return body;
     }
     table.adddelete = function(rowid, rowobj, tttext){
@@ -286,6 +285,8 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             if (column.helperButton) {
                 body += table.addcalculatebutton(column, rowid, stargs);
             }
+//            body += '<span class="tooltip" role="button" ';
+//            body += ' onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');">'
             body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
             if ( typeof(column.header) === 'function'){
                 body += column.header(rowobj);
@@ -294,6 +295,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             }
             body += '</span>';
             body += table.addhelp(rowid, colid);
+//           body += '?</span>';
         }
         body += '</h4>';
         body += '<div id="inlinehelp_' + table.cellkey(rowid, colid) + '" class="inlinehelp"';
