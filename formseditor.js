@@ -31,18 +31,32 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             var en = column.enabled(rowobj, rowid);
             var cell = $('#' + table.cellkey(rowid, colid));
             var div = $('#div_' + table.cellkey(rowid,colid));
+            var help = $('#help_' + table.cellkey(rowid,colid));
+            var calc = $('#calc_' + table.cellkey(rowid,colid));
             var shown = false;
             if (en === 'readonly') {
                 cell.prop('disabled', true);
+                help.css({ visibility: 'hidden'});
+                calc.css({ visibility: 'hidden'});
+            } else if (en === 'hidden'){
+                cell.css({ display:'none'});
+                div.css({ display: 'none' });
+                help.css({ display:'none' });
+                calc.css({ display:'none' });
+
             } else if (en) {
                 cell.prop('disabled', false);
-                cell.css({ visibility: 'visible' });
-                div.css({ visibility: 'visible' });
+                cell.css({ visibility: 'visible', display:'inline-block' });
+                div.css({ visibility: 'visible', display:'inline-block' });
+                help.css({ visibility: 'visible'});
+                calc.css({ visibility: 'visible'});
                 shown = true;
             } else {
                 cell.prop('disabled', true);
                 cell.css({ visibility: 'hidden' });
                 div.css({ visibility: 'hidden' });
+                help.css({ visibility:'hidden' });
+                calc.css({ visibility:'hidden' });
             }
             cell.children().each(function () {
                 if (en === 'readonly') {
@@ -209,17 +223,17 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
             }
         }
     }
-    table.addcalculatebutton = function(column, rowid, stargs){
+    table.addcalculatebutton = function(colid, rowid, stargs){
+        var column = table.columnspecs[colid];
         var body = '';
         var ok = true;
         if (column.helperButton.condition) {
             ok = column.helperButton.condition(rowid);
         }
         if (ok) {
-            body += '<span class="tooltip" role="button" onclick="' + column.helperButton.action + '(' + stargs + ');" >';
+            body += '<span class="tooltip" role="button" onclick="' + column.helperButton.action + '(' + stargs + ');" '
+            body += ' id="calc_' + table.id + '_' + rowid + '_' + colid + '" >';
             body += '<img width="12" height="12" src="images/icons8-calculator-64.png" />..';
-//            body += '<span>  </span>';
-//            body += '<span class="calculatebutton">&#x1F5A9;</span>';
             if (column.helperButton.text) {
                 body += '<span class="tooltiptext" >';
                 body += column.helperButton.text;
@@ -234,7 +248,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         body += '<scan class="tooltip" ';
         body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
         body += 'ontouchstart="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
-        body += ' >...?';
+        body += ' id="help_' + table.id + '_' + rowid + '_' + colid + '" >...?';
         body += '</scan>';
         return body;
     }
@@ -283,10 +297,8 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         body += '<h4 class="cell_header">';
         if (column.header) {
             if (column.helperButton) {
-                body += table.addcalculatebutton(column, rowid, stargs);
+                body += table.addcalculatebutton(colid, rowid, stargs);
             }
-//            body += '<span class="tooltip" role="button" ';
-//            body += ' onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');">'
             body += '<span id="header_' + table.cellkey(rowid,colid) +'" >';
             if ( typeof(column.header) === 'function'){
                 body += column.header(rowobj);
@@ -294,8 +306,9 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                 body += column.header;
             }
             body += '</span>';
-            body += table.addhelp(rowid, colid);
-//           body += '?</span>';
+            if ( !column.nohelp ){
+                body += table.addhelp(rowid, colid);
+            }
         }
         body += '</h4>';
         body += '<div id="inlinehelp_' + table.cellkey(rowid, colid) + '" class="inlinehelp"';
@@ -655,7 +668,11 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         rowkeys.forEach(function (rowid, i) {
             table.rowids.push(rowid);
             var rowobj = table.tableobj[rowid];
-            body += table.formRow(rowid, rowobj);
+            if ( rowobj._hiderow) {
+                console.log('Hidden row');
+            } else {
+                body += table.formRow(rowid, rowobj);
+            }
             var n = parseInt(rowid);
             if (n + 1 > nextrow) {
                 nextrow = n + 1;
@@ -672,6 +689,10 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         table.refreshtotals();
         table.enabledates();
         table.sizetable(table.limitx, table.limity);
+    }
+    table.addfootnote = function(footnote){
+        table.footnote = footnote;
+        $('#' + tableid + '_notes').html(footnote);
     }
     // Separated forming tables from showing them, so that you can form tables at the beginning
     // and then populate them without resizing or redrawing.
@@ -738,6 +759,10 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                     }
                 });
             });
+            body += '<div class="form_cell" id="' + tableid + '_notes" >';
+            if ( table.footnote ){
+                body += table.footnote;
+            }
             body += '</div>';
         }
         $('#' + table.id).html(body);
