@@ -245,11 +245,11 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
     }
     table.addhelp = function(rowid, colid){
         var body = '';
-        body += '<scan class="tooltip" ';
+        body += '<span class="tooltip" ';
         body += 'onclick="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
         body += 'ontouchstart="tableEditor_attributehelp(\'' + table.id + '\',\'' + rowid + '\',\'' + colid + '\');"';
         body += ' id="help_' + table.id + '_' + rowid + '_' + colid + '" >...?';
-        body += '</scan>';
+        body += '</span>';
         return body;
     }
     table.adddelete = function(rowid, rowobj, tttext){
@@ -742,7 +742,15 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                         var column = table.columnspecs[colid];
                         body += '<div class="form_cell" colid="' + colid + '" >';
                         body += '<div class="cell_header_block">';
-                        body += '<h4 class="cell_header" >' + tablename + ' Total ' + column.header + '</h4>';
+                        body += '<h4 class="cell_header" >' + tablename + ' Total ';
+                        if ( typeof(column.header) == 'function'){
+                            if ( column.headers ){
+                                body += column.headers[0];
+                            }
+                        } else {
+                            body += column.header;
+                        }
+                        body += '</h4>';
                         body += '</div>';
                         body += '<div>';
                         body += '<span class="cell_span">'
