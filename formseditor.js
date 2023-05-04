@@ -727,11 +727,11 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         }
         //if (!rowlimit || rowcount < rowlimit && rowcount == 0) {
         if ( addbutton ){
-            body += '<button class="rounded_button form_row add_button" id="' + table.id +'_add" type="button" onclick="tableEditor_addrow(\'' + table.id + '\',false);" >Add Another</button>';
+            body += '<button class="rounded_button form_row add_button" style="margin-bottom:0;bottom:0px;" id="' + table.id +'_add" type="button" onclick="tableEditor_addrow(\'' + table.id + '\',false);" >Add Another</button>';
         }
 
         if (options.totals) {
-            body += '<div id="' + table.id + '_totals" class="form_row form_row_background form_total" >';
+            body += '<div id="' + table.id + '_totals" class="form_row form_row_background form_total" style="margin-bottom:0;padding-top:0;bottom:0;">';
             var tablename = table.id;
             if ( options.tablename){
                 tablename = options.tablename;
@@ -767,7 +767,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
                     }
                 });
             });
-            body += '<div class="form_cell" id="' + tableid + '_notes" >';
+            body += '<div style="height:unset;" class="form_cell" id="' + tableid + '_notes" >';
             if ( table.footnote ){
                 body += table.footnote;
             }
@@ -788,8 +788,6 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         table.limity = height;
         var hfixed = 0;
         var h = 0;
-        var pos;
-        var offset;
         var id = table.id + '_items';
         var form_items = $('#' + id);
         if ( !height ){
@@ -797,31 +795,20 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         } else {
             const totals = $('#' + table.id + '_totals');
             if ( options.totals ){
-                //totals.css({height:'unset'}); // seems to get set by something, but can't see what!
-                h = totals.height() + 20;
-                pos = totals.position();
-                offset = totals.offset();
-                //console.log('table.sizeheight:: height of totals: ' + h + ' outer: ' + $('#' + table.id + '_totals').outerHeight(true));
-                //console.log('total: offset: ' + JSON.stringify(offset) + ' position: ' + JSON.stringify(pos));
+                h = totals.outerHeight(true);
                 hfixed += h;
             }
             var add = $('#'+table.id +'_add');
             h = 0;
             if ( add.get(0)){
-                h = add.height() + 20;
-                pos = add.position();
+                h = add.outerHeight(true);
             }
             if ( h ){
-                //console.log('table.sizeheight:: height of add_button: ' + h + ' outer: ' + $('#'+table.id +'_add').height());
                 hfixed += h;
             }
             h = height - hfixed;
-            //console.log('Table: ' + table.id + ' height: ' + height + ' hfixed: ' + hfixed + ' h: ' + h);
-            //console.log('setting id: ' + id + ' height: ' + h);
             form_items.css({height: h + 'px'});
-            //console.log('Height of totals: ' + totals.height());
         }
-        //console.log('----------------- end of table.sizeheight ');
     }
     table.sleep = async function(delay){
         var prom = new Promise((resolve, reject)=>{
