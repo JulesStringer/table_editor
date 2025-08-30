@@ -731,7 +731,7 @@ async function createFormsEditor(tableid, tableobj, columnspecs, saveobj, option
         }
 
         if (options.totals) {
-            body += '<div id="' + table.id + '_totals" class="form_row form_row_background form_total" style="margin-bottom:0;padding-top:0;bottom:0;">';
+            body += '<div id="' + table.id + '_totals" class="form_row form_row_background form_total" style="margin-bottom:0;padding-top:0;bottom:10px;">';
             var tablename = table.id;
             if ( options.tablename){
                 tablename = options.tablename;
