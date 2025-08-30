@@ -1,4 +1,3 @@
-// tableeditor
 var tableEditor_tables = {};
 function table_formatDate(d, includehours) {
     var str = '';
@@ -148,7 +147,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
             case 'ArrowUp':
                 var pos = event.target.selectionStart;
                 var newid = table.findrow(rowid, -1);
-                var ctrl = $('#' + table.cellkey(newid, colid));
+                var ctrl = jQuery('#' + table.cellkey(newid, colid));
                 ctrl.focus();
                 if (column.type.startsWith('text')) {
                     ctrl.get(0).setSelectionRange(pos, pos);
@@ -159,7 +158,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
             case 'ArrowDown':
                 var pos = event.target.selectionStart;
                 var newid = table.findrow(rowid, 1);
-                var ctrl = $('#' + table.cellkey(newid, colid));
+                var ctrl = jQuery('#' + table.cellkey(newid, colid));
                 ctrl.focus();
                 if (column.type.startsWith('text')) {
                     ctrl.get(0).setSelectionRange(pos, pos);
@@ -175,7 +174,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                 } else if (event.target.selectionStart == 0) {
                     var newid = table.findcolumn(colid, -1, rowid);
                     if (newid != colid) {
-                        var ctrl = $('#' + table.cellkey(rowid, newid));
+                        var ctrl = jQuery('#' + table.cellkey(rowid, newid));
                         ctrl.focus();
                         var str = ctrl.val();
                         var pos = str.length;
@@ -189,12 +188,12 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                 break;
             case 'Right':
             case 'ArrowRight':
-                var ctrl = $('#' + table.cellkey(rowid, colid));
+                var ctrl = jQuery('#' + table.cellkey(rowid, colid));
                 str = ctrl.val();
                 if (str.length == event.target.selectionStart) {
                     var newid = table.findcolumn(colid, 1, rowid);
                     if (newid != colid) {
-                        var ctrl = $('#' + table.cellkey(rowid, newid));
+                        var ctrl = jQuery('#' + table.cellkey(rowid, newid));
                         ctrl.focus();
                         var newcolumn = table.columnspecs[newid];
                         if (newcolumn.type.startsWith('text')) {
@@ -212,6 +211,11 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
             default:
                 if (table.columnspecs[colid].checkNumber) {
                     if ((event.key < "0" || event.key > "9")&& event.key != ".") {
+                        event.preventDefault();
+                    }
+                }
+                if ( table.columnspecs[colid].preventKey) {
+                    if ( table.columnspecs[colid].preventKey(event.key)){
                         event.preventDefault();
                     }
                 }
@@ -240,9 +244,9 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
     table.onfocus = function (rowid, colid) {
         var coldesc = table.columnspecs[colid];
         if (coldesc.type != 'date') {
-            $('.datepicker').datepicker('hide');
+            //jQuery('.datepicker').datepicker('hide');
         } else {
-            var cell = $('#' + table.cellkey(rowid, colid));
+            var cell = jQuery('#' + table.cellkey(rowid, colid));
             var d = cell.datepicker('getDate');
             if (!d) {
                 d = new Date();
@@ -257,9 +261,12 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
     table.onfocusout = function (rowid, colid) {
         var coldesc = table.columnspecs[colid];
         // Make sure any entries are saved
-//       var value = $('#' + table.cellkey(rowid, colid)).val();
+//       var value = jQuery('#' + table.cellkey(rowid, colid)).val();
         if (coldesc.type != 'date') {
             table.onchange(rowid, colid);
+        } else {
+            var cell = jQuery('#' + table.cellkey(rowid, colid));
+            cell.datepicker('hide');
         }
     }
     table.ondelete = function (rowid) {
@@ -305,7 +312,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
         if (column.enabled) {
             var rowobj = table.tableobj[rowid];
             var en = column.enabled(rowobj, rowid);
-            var cell = $('#' + table.cellkey(rowid, colid));
+            var cell = jQuery('#' + table.cellkey(rowid, colid));
             if (en === 'readonly') {
                 cell.prop('disabled', true);
             } else if (en) {
@@ -338,7 +345,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
         var coldesc = table.columnspecs[colid];
         var value = null;
         if (coldesc.type === 'check') {
-            var checked = $('#' + table.cellkey(rowid, colid)).get(0).checked;
+            var checked = jQuery('#' + table.cellkey(rowid, colid)).get(0).checked;
             if (checked) {
                 value = true;
                 rowobj[colid] = true;
@@ -347,7 +354,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                 rowobj[colid] = false;
             }
         } else if (coldesc.type === 'date') {
-            value = $('#' + table.cellkey(rowid, colid)).datepicker('getDate');
+            value = jQuery('#' + table.cellkey(rowid, colid)).datepicker('getDate');
             if (value && typeof (value) === 'object') {
                 value = table_formatDate(value);
                 rowobj[colid] = value;
@@ -355,7 +362,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                 rowobj[colid] = null;
             }
         } else {
-            value = $('#' + table.cellkey(rowid, colid)).val();
+            value = jQuery('#' + table.cellkey(rowid, colid)).val();
             if (value && value.length > 0) {
                 if (coldesc.checkNumber) {
                     value = Number(value);
@@ -370,7 +377,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
             if (coldesc.format) {
                 t = coldesc.format(t);
             }
-            $('#' + table.cellkey('total', colid)).text(t);
+            jQuery('#' + table.cellkey('total', colid)).text(t);
         }
         if (coldesc.onchange) {
             // Allow change to proliferate
@@ -388,28 +395,28 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                     }
                 }
                 if (v && v !== 'NaN') {
-                    $('#' + table.cellkey(rowid, col)).html(v);
+                    jQuery('#' + table.cellkey(rowid, col)).html(v);
                 } else {
-                    $('#' + table.cellkey(rowid, col)).html('');
+                    jQuery('#' + table.cellkey(rowid, col)).html('');
                 }
                 if (table.hastotal(col)) {
                     var t = table.totalcolumn(col);
                     if (column.format) {
                         t = column.format(t);
                     }
-                    $('#' + table.cellkey('total', col)).text(t);
+                    jQuery('#' + table.cellkey('total', col)).text(t);
                 }
             }
             // formseditor allows calculated or context sensitive headers aka calculated headers,
             // which may include html coding for things like sub and superscripts.
             if ( typeof(column.header) === 'function'){
                 var header = column.header(rowobj);
-                $('#header_' + table.cellkey(rowid, col)).html(header);
+                jQuery('#header_' + table.cellkey(rowid, col)).html(header);
             }
             if ( column.units && typeof(column.units) === 'object'){ 
                 if ( column.units.calculate ){
                     var units = column.units.calculate(rowobj);
-                    $('#units_' + table.cellkey(rowid, col)).html(units);
+                    jQuery('#units_' + table.cellkey(rowid, col)).html(units);
                 }
             }
             if (column.enabled) {
@@ -422,7 +429,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                     options += '<option value="" >' + column.prompt + '</a>';
                 }
                 if (list) {
-                    var v = $('#' + table.cellkey(rowid, col)).val();
+                    var v = jQuery('#' + table.cellkey(rowid, col)).val();
                     var keys = Object.keys(list);
                     keys.forEach(function (key, k) {
                         var item = list[key];
@@ -433,7 +440,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                         options += '> ' + item.name + '</option > ';
                     });
                 }
-                $('#' + table.cellkey(rowid, col)).html(options);
+                jQuery('#' + table.cellkey(rowid, col)).html(options);
             }
         });
         if (coldesc.type === 'datetime-local' && newrow) {
@@ -478,11 +485,11 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
             if (options.totals) {
                 var id = parseInt(rowid) + 1;
                 var r = table.formRow(id, null);
-                $(r).insertBefore('#' + tableid + '_totals');
+                jQuery(r).insertBefore('#' + tableid + '_totals');
             } else {
                 var id = parseInt(rowid) + 1;
                 var r = table.formRow(id, null);
-                $('#' + tableid).append(r);
+                jQuery('#' + tableid).append(r);
             }
         }
     }
@@ -681,10 +688,10 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
     }
     table.formHeader = function () {
         // Get column widths from first row of table
-        var row = $('#' + tableid).find('tr');
+        var row = jQuery('#' + tableid).find('tr');
         var widths = [];
         row.children('td').each(function (i, col) {
-            var w = $(this).width();
+            var w = jQuery(this).width();
             widths.push(w);
         });
         // Form header
@@ -724,7 +731,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
     }
     table.showHeader = function () {
         var body = table.formHeader();
-        $('#' + options.headerdiv).html(body);
+        jQuery('#' + options.headerdiv).html(body);
     }
     table.addrow = function (noshow) {
         nextrow = 1;
@@ -742,7 +749,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
         }
     }
     table.showTable = function () {
-        $('#' + table.id).html('');
+        jQuery('#' + table.id).html('');
         table.rowids = [];
         table.colids = [];
         var body = '';
@@ -803,9 +810,11 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
         if (options.bodyheight) {
             body += '</div>';
         }
-        $('#' + table.id).html(body);
-        $('.datepicker').datepicker();
-        $('.datepicker').datepicker("option", "dateFormat", "dd/mm/yy");
+        jQuery('#' + table.id).html(body);
+        jQuery('.datepicker').each(function(index, subelement){
+            let el = jQuery(subelement);
+            el.datepicker("option", "dateFormat", "dd/mm/yy");
+        });
         // Enable and columns whose enable status is data dependent
         colkeys.forEach(function (colid, i) {
             var column = table.columnspecs[colid];
@@ -827,7 +836,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                             if (!rowobj[colid]) {
                                 d = new Date();
                             }
-                            $('#' + table.cellkey(rowid, colid)).datepicker("setDate", d);
+                            jQuery('#' + table.cellkey(rowid, colid)).datepicker("setDate", d);
                         }
                     });
                 }
@@ -845,7 +854,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                             var t = d.getTime() - d.getTimezoneOffset()*60*1000;
                             d = new Date(t);
                             var dstr = d.toISOString().slice(0,19);
-                            $('#' + table.cellkey(rowid, colid)).val(dstr);
+                            jQuery('#' + table.cellkey(rowid, colid)).val(dstr);
                         }
                     });
                 }
@@ -857,15 +866,15 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
         if (column) {
             if (column.type === 'date') {
                 var d = new Date(value);
-                $('#' + table.cellkey(rowid, colid)).datepicker("setDate", d);
+                jQuery('#' + table.cellkey(rowid, colid)).datepicker("setDate", d);
                 table.onchange(rowid, colid);
             } else if (column.calculate) {
                 if (column.format) {
                     value = column.format(value);
                 }
-                $('#' + table.cellkey(rowid, colid)).text(value);
+                jQuery('#' + table.cellkey(rowid, colid)).text(value);
             } else {
-                $('#' + table.cellkey(rowid, colid)).val(value);
+                jQuery('#' + table.cellkey(rowid, colid)).val(value);
                 table.onchange(rowid, colid);
             }
             if (table.hastotal(colid)) {
@@ -873,7 +882,7 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                 if (column.format) {
                     t = column.format(t);
                 }
-                $('#' + table.cellkey('total', colid)).text(t);
+                jQuery('#' + table.cellkey('total', colid)).text(t);
             }
         } else {
             var rowobj = table.tableobj[rowid];
@@ -900,16 +909,16 @@ function createTableEditor(tableid, tableobj, columnspecs, saveobj, options, sho
                             }
                         }
                         if (v && v != 'NaN') {
-                            $('#' + table.cellkey(rowid, col)).html(v);
+                            jQuery('#' + table.cellkey(rowid, col)).html(v);
                         } else {
-                            $('#' + table.cellkey(rowid, col)).html('');
+                            jQuery('#' + table.cellkey(rowid, col)).html('');
                         }
                         if (table.hastotal(col)) {
                             var t = table.totalcolumn(col);
                             if (column.format) {
                                 t = column.format(t);
                             }
-                            $('#' + table.cellkey('total', col)).text(t);
+                            jQuery('#' + table.cellkey('total', col)).text(t);
                         }
                     }
                     */

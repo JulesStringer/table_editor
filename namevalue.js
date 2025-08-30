@@ -65,6 +65,9 @@ function namevalueEditor_onchange(tableid, colid) {
 function namevalueEditor_onfocus(tableid, colid) {
     namevalueEditor_tables[tableid].onfocus(colid);
 }
+function namevalueEditor_onfocusout(tableid, colid) {
+    namevalueEditor_tables[tableid].onfocusout(colid);
+}
 
 function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, options) {
     var table = {
@@ -136,7 +139,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
             case 'ArrowUp':
                 var pos = event.target.selectionStart;
                 var newid = table.findcolumn(colid, -1);
-                var ctrl = $('#' + table.cellkey(newid));
+                var ctrl = jQuery('#' + table.cellkey(newid));
                 ctrl.focus();
                 if (column.type.startsWith('text')) {
                     ctrl.get(0).setSelectionRange(pos, pos);
@@ -147,7 +150,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
             case 'ArrowDown':
                 var pos = event.target.selectionStart;
                 var newid = table.findcolumn(colid, 1);
-                var ctrl = $('#' + table.cellkey(newid));
+                var ctrl = jQuery('#' + table.cellkey(newid));
                 ctrl.focus();
                 if (column.type.startsWith('text')) {
                     ctrl.get(0).setSelectionRange(pos, pos);
@@ -163,7 +166,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                 break;
             case 'Right':
             case 'ArrowRight':
-                var ctrl = $('#' + table.cellkey(colid));
+                var ctrl = jQuery('#' + table.cellkey(colid));
                 str = ctrl.val();
                 if (str.length == event.target.selectionStart) {
                     event.preventDefault();
@@ -193,12 +196,12 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
             case 'Up':
             case 'ArrowUp':
                 var pos = event.target.selectionStart;
-                var ctrl = $('#' + table.cellkey(colid));
+                var ctrl = jQuery('#' + table.cellkey(colid));
                 var v = ctrl.val();
                 var ipos = v.indexOf('\n');
                 if (ipos > pos || ipos < 0) {
                     var newid = table.findcolumn(colid, -1);
-                    var ctrl = $('#' + table.cellkey(newid));
+                    var ctrl = jQuery('#' + table.cellkey(newid));
                     ctrl.focus();
                     if (column.type.startsWith('text')) {
                         ctrl.get(0).setSelectionRange(pos, pos);
@@ -209,12 +212,12 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
             case 'Down':
             case 'ArrowDown':
                 var pos = event.target.selectionStart;
-                var ctrl = $('#' + table.cellkey(colid));
+                var ctrl = jQuery('#' + table.cellkey(colid));
                 var v = ctrl.val();
                 var ipos = v.lastIndexOf('\n');
                 if (ipos < pos) {
                     var newid = table.findcolumn(colid, 1);
-                    var ctrl = $('#' + table.cellkey(newid));
+                    var ctrl = jQuery('#' + table.cellkey(newid));
                     ctrl.focus();
                     if (column.type.startsWith('text')) {
                         ctrl.get(0).setSelectionRange(pos, pos);
@@ -231,7 +234,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                 break;
             case 'Right':
             case 'ArrowRight':
-                var ctrl = $('#' + table.cellkey(colid));
+                var ctrl = jQuery('#' + table.cellkey(colid));
                 str = ctrl.val();
                 if (str.length == event.target.selectionStart) {
                     event.preventDefault();
@@ -248,9 +251,9 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
     table.onfocus = function (colid) {
         var coldesc = table.columnspecs[colid];
         if (coldesc.type != 'date') {
-            $('.datepicker').datepicker('hide');
+            //jQuery('.datepicker').datepicker('hide');
         } else {
-            var cell = $('#' + table.cellkey(colid));
+            var cell = jQuery('#' + table.cellkey(colid));
             var d = cell.datepicker('getDate');
             if (!d) {
                 d = new Date();
@@ -262,6 +265,17 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
             coldesc.onfocus(null,colid);
         }
     }
+    table.onfocusout = function (colid) {
+        var coldesc = table.columnspecs[colid];
+        // Make sure any entries are saved
+//       var value = jQuery('#' + table.cellkey(rowid, colid)).val();
+        if (coldesc.type != 'date') {
+            table.onchange(colid);
+        } else {
+            var cell = jQuery('#' + table.cellkey(colid));
+            cell.datepicker('hide');
+        }
+    }
     table.oncontextmenu = function (dummy, colid) {
         // TODO show menu
     }
@@ -269,7 +283,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
         var column = table.columnspecs[colid];
         if (column && column.enabled) {
             var en = column.enabled(table.rowobj);
-            var row = $('#' + table.rowkey(colid));
+            var row = jQuery('#' + table.rowkey(colid));
             if (en) {
                 row.show();
             } else {
@@ -282,14 +296,14 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
         if (coldesc) {
             var value = null;
             if (coldesc.type == 'date') {
-                value = $('#' + table.cellkey(colid)).datepicker('getDate');
+                value = jQuery('#' + table.cellkey(colid)).datepicker('getDate');
                 if (value && typeof (value) == 'object') {
                     value = namevalue_formatDate(value);
                 }
             } else if (coldesc.type == 'checkbox') {
-                value = $('#' + table.cellkey(colid)).is(':checked') ? '1' : '0';
+                value = jQuery('#' + table.cellkey(colid)).is(':checked') ? '1' : '0';
             } else {
-                value = $('#' + table.cellkey(colid)).val();
+                value = jQuery('#' + table.cellkey(colid)).val();
             }
             if (value && value.length > 0) {
                 if (coldesc.checkNumber) {
@@ -314,9 +328,9 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                     v = column.format(v);
                 }
                 if (v && v != 'NaN') {
-                    $('#' + table.cellkey(col)).html(v);
+                    jQuery('#' + table.cellkey(col)).html(v);
                 } else {
-                    $('#' + table.cellkey(col)).html('');
+                    jQuery('#' + table.cellkey(col)).html('');
                 }
             }
             if (column.enabled) {
@@ -329,7 +343,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                     options += '<option value="" >' + column.prompt + '</a>';
                 }
                 if (list) {
-                    var v = $('#' + table.cellkey(col)).val();
+                    var v = jQuery('#' + table.cellkey(col)).val();
                     var keys = Object.keys(list);
                     keys.forEach(function (key, k) {
                         var item = list[key];
@@ -340,7 +354,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                         options += '> ' + item.name + '</option > ';
                     });
                 }
-                $('#' + table.cellkey(col)).html(options);
+                jQuery('#' + table.cellkey(col)).html(options);
             }
         });
         table.saveobj(rowobj);
@@ -432,6 +446,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                 body += '<textarea id="' + table.cellkey(colid) + '" ';
                 body += 'onchange="namevalueEditor_onchange(' + stargs + ');" ';
                 body += 'onfocus="namevalueEditor_onfocus(' + stargs + ');" ';
+                body += 'onfocusout="namevalueEditor_onfocusout(' + stargs + ');" ';
                 body += 'onkeydown="namevalueEditor_takeydown(event, ' + stargs + ');" ';
                 body += 'onkeyup="namevalueEditor_keyup(event, ' + stargs + ');" ';
                 if (column.cols) {
@@ -543,10 +558,12 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
         });
         body += '</table>';
 
-        $('#' + table.id).html(body);
-        $('.datepicker').datepicker();
-        $('.datepicker').datepicker("option", "dateFormat", "dd/mm/yy");
-      // Enable and columns whose enable status is data dependent
+        jQuery('#' + table.id).html(body);
+        jQuery('.datepicker').each(function(index, subelement){
+            let el = jQuery(subelement);
+            el.datepicker("option", "dateFormat", "dd/mm/yy");
+        });
+        // Enable and columns whose enable status is data dependent
         colkeys.forEach(function (colid, i) {
             var column = table.columnspecs[colid];
             if (column.enabled) {
@@ -556,7 +573,7 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
                 if (table.rowobj) {
                     var v = table.rowobj[colid];
                     var d = new Date(rowobj[colid]);
-                    $('#' + table.cellkey(colid)).datepicker("setDate", d);
+                    jQuery('#' + table.cellkey(colid)).datepicker("setDate", d);
                 }
             }
         });
@@ -565,14 +582,14 @@ function createNameValueEditor(tableid, rowobj, rowid, columnspecs, saveobj, opt
         var column = table.columnspecs[colid];
         if (column.type == 'date') {
             var d = new Date(value);
-            $('#' + table.cellkey(colid)).datepicker("setDate", d);
+            jQuery('#' + table.cellkey(colid)).datepicker("setDate", d);
         } else if (column.calculate) {
             if (column.format) {
                 value = column.format(value);
             }
-            $('#' + table.cellkey(colid)).text(value);
+            jQuery('#' + table.cellkey(colid)).text(value);
         } else {
-            $('#' + table.cellkey(colid)).val(value);
+            jQuery('#' + table.cellkey(colid)).val(value);
         }
     }
     table.recalculate = function () {

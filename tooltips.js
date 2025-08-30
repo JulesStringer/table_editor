@@ -1,22 +1,22 @@
 function parentstyle(parent) {
-    var style = $('#' + parent).attr('style');
+    var style = jQuery('#' + parent).attr('style');
     if (!style && style.length == 0) {
-        var newparent = $('#' + ttdiv).attr('parent');
+        var newparent = jQuery('#' + ttdiv).attr('parent');
         style = parentstyle(newparent);
     }
     return style;
 }
 function gettooltipsparent(tooltips, ttdiv) {
-    var style = $('#' + ttdiv).attr('style');
-    var parent = $('#' + ttdiv).attr('parent');
+    var style = jQuery('#' + ttdiv).attr('style');
+    var parent = jQuery('#' + ttdiv).attr('parent');
     if (parent && parent.length > 0) {
         gettooltipsparent(tooltips, parent);
         if (!style || style.length == 0) {
             style = parentstyle(parent);
         }
     }
-    $('#' + ttdiv + '>li').each(function (index) {
-        var ele = $(this);
+    jQuery('#' + ttdiv + '>li').each(function (index) {
+        var ele = jQuery(this);
         var text = ele.html();
         var tstyle = ele.attr('style');
         var tooltip = {
@@ -50,17 +50,17 @@ function applytooltips(tableid, columnspecs) {
 }
 // don't use this.
 function gettoolhelptips(columndesc,id){
-    var idf = $('#' + id);
+    var idf = jQuery('#' + id);
     if ( idf.get(0) ){
         console.log(id + ' found');
         //console.log(idf.html());
     }
     idf.find('[field]').each(function(i,el){
 //    idf.find('b').each(function(i,el)){
-        var colid = $(el).attr('field');
+        var colid = jQuery(el).attr('field');
         console.log('Got help for : ' + colid);
-        var text = $(el).html();
-        var subtext = $(el).find('b').text();
+        var text = jQuery(el).html();
+        var subtext = jQuery(el).find('b').text();
         text = text.replace(subtext,'');
         text = text.replace("<b>",'');
         text = text.replace("</b>",'');
